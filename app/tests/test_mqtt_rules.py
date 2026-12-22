@@ -63,6 +63,29 @@ class MqttRulesTest(unittest.TestCase):
         self.motion()
         self.assertEqual(len(self.sent), 2)
 
+    def publish(self, payload):
+        self.mqtt._on_message(None, None, SimpleNamespace(topic="yicam/motion", payload=payload))
+
+    def events_today(self):
+        return self.recordings.motion_events_since(time.time() - 3600).get("garden", [])
+
+    def test_ai_detection_counts_as_motion(self):
+        # motion detection off, AI human detection on: only "human" arrives
+        self.publish(b"human")
+        self.assertEqual(len(self.events_today()), 1)
+        self.assertEqual(len(self.sent), 1)
+
+    def test_ai_detection_after_motion_start_not_counted_twice(self):
+        self.motion()
+        self.publish(b"human")
+        self.assertEqual(len(self.events_today()), 1)
+
+    def test_other_payloads_ignored(self):
+        self.publish(b"motion_stop")
+        self.publish(b"baby_crying")
+        self.assertEqual(self.events_today(), [])
+        self.assertEqual(self.sent, [])
+
     def test_pause(self):
         self.settings.pause("1h")
         self.motion()

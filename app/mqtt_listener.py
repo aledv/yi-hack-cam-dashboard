@@ -41,6 +41,14 @@ _pending_clip: dict[str, float] = {}
 _state_lock = threading.Lock()
 
 # snapshot.sh answers in about 1-1.5 s at full resolution
+# yi-hack AI detections published on the same topic as motion_start. A camera
+# with plain motion detection off and AI detection on sends only these, so
+# they count as motion too; right after a motion_start (same event) they are
+# skipped, so one movement is not counted twice.
+AI_DETECTIONS = {"human", "vehicle", "animal"}
+_AI_DEDUP_SECONDS = 60
+_last_event: dict[str, float] = {}
+
 _SNAPSHOT_TIMEOUT = httpx.Timeout(6.0, connect=1.5)
 # Newest clips tried for the fallback thumbnail: the newest one is often still
 # being uploaded over FTP (half an MP4, ffmpeg cannot read it)
@@ -100,10 +108,16 @@ def _on_message(client, userdata, msg):
 
     payload = msg.payload.decode("utf-8", errors="ignore").strip()
     expected = cam.get("mqtt_message")
-    if expected is not None and payload != expected:
+    is_ai = payload in AI_DETECTIONS and payload != expected
+    if expected is not None and payload != expected and not is_ai:
         return  # e.g. ignore "motion_stop" if only "motion_start" configured
 
     ts = time.time()
+    with _state_lock:
+        last = _last_event.get(cam["name"], 0.0)
+        if is_ai and ts - last < _AI_DEDUP_SECONDS:
+            return  # AI detection of a motion already counted
+        _last_event[cam["name"]] = ts
     try:
         recordings.add_motion_event(cam["name"], ts)
     except Exception as e:

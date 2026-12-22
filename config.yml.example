@@ -33,6 +33,7 @@ cameras:
     # Optional: MQTT topic and message the camera publishes on motion
     # (yi-hack: "<MQTT prefix>/motion_detection" with "motion_start").
     # This is what triggers the popup, the counters and the notifications.
+    # AI detections on the same topic (human, vehicle, animal) count as motion too.
     mqtt_topic: yicam-garden/motion_detection
     mqtt_message: motion_start
     # Optional: stalled-recording check (motion over MQTT but no new clips).
