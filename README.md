@@ -116,6 +116,7 @@ Names only. See `.env.example` for details.
 | `MEDIAMTX_PUBLIC_BASE` | Base URL of MediaMTX as seen by the browser (reverse proxy / HTTPS) |
 | `RECORDINGS_POLL_SECONDS` | Polling interval when recordings live on a network share |
 | `STALL_WINDOW_HOURS`, `STALL_MIN_MOTION`, `STALL_REBOOT_GAP_HOURS` | Stalled-recording check (`stall_check` in config.yml): window (2 h), motion events needed (5), min hours between reboots (6) |
+| `SILENT_HOURS`, `SILENT_OTHERS_MIN` | Silent-camera check (same cameras): hours without any motion event (24) while the other cameras sent at least this many (5) |
 | `RECORDINGS_DIR`, `APP_PORT` | Docker Compose only: clips folder on the host, published port |
 | `CONFIG_PATH`, `DATA_DIR` | Only for running outside Docker (default `/app/config.yml`, `/app/data`) |
 
@@ -146,6 +147,11 @@ in `config.yml`, every 10 minutes the app looks for at least 5 motion events in 
 back). Cameras switched off or unreachable are skipped. You get a message when a camera
 stalls, after the reboot if it is still stuck, and when clips are back. Some Yi models do
 not come back from a software reboot until power-cycled: use `alert` for those.
+
+**Silent cameras.** The same cameras are also checked for the opposite failure: no motion
+event at all for 24 hours while the other checked cameras keep sending them (motion
+detection or MQTT stuck on the camera). You get one message when it happens and one when
+its motion events are back; no reboot.
 
 ### Language
 

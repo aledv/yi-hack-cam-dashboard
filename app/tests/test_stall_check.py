@@ -57,6 +57,28 @@ class DecideTest(unittest.TestCase):
         self.assertIsNone(self.s.reboot_url_for({}))
 
 
+class DecideSilentTest(unittest.TestCase):
+    def setUp(self):
+        import stall_check
+
+        self.s = stall_check
+
+    def test_quiet_camera_while_others_active_is_silent(self):
+        self.assertEqual(self.s.decide_silent(None, 0, 40), "silent")
+
+    def test_all_quiet_is_fine(self):
+        self.assertIsNone(self.s.decide_silent(None, 0, 2))
+
+    def test_some_motion_is_fine(self):
+        self.assertIsNone(self.s.decide_silent(None, 1, 40))
+
+    def test_notified_once(self):
+        self.assertIsNone(self.s.decide_silent(NOW - HOUR, 0, 40))
+
+    def test_motion_back_ends_silence(self):
+        self.assertEqual(self.s.decide_silent(NOW - HOUR, 3, 40), "silent_over")
+
+
 class IsStalledTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

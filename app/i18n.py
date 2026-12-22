@@ -184,6 +184,11 @@ STRINGS: dict[str, dict[str, str]] = {
         "it": "{camera}: ancora nessun video dopo il riavvio, controllala a mano",
     },
     "stall_recovered": {"en": "{camera}: clips are back", "it": "{camera}: i video sono tornati"},
+    "silent_alert": {
+        "en": "{camera}: no motion events for {hours}h while the others are active, detection may be stuck",
+        "it": "{camera}: nessun movimento da {hours}h mentre le altre sì, rilevamento forse bloccato",
+    },
+    "silent_over": {"en": "{camera}: motion events are back", "it": "{camera}: i movimenti sono tornati"},
     "notify_motion_clip": {
         "en": "Clip of the motion on {camera} at {time}",
         "it": "Video del movimento su {camera} delle {time}",
